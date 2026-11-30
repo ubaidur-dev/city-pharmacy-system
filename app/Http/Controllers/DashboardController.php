@@ -14,27 +14,30 @@ class DashboardController extends Controller
         $todayOrders = Order::where('created_at', '>=', $today);
         $todaySales = (float) $todayOrders->sum('total_amount') - (float) \App\Models\OrderReturn::where('created_at', '>=', $today)->sum('refund_amount');
         $todayCount = $todayOrders->count();
-        $yesterdaySales = (float) Order::whereBetween('created_at', [$today->copy()->subDay(), $today])->sum('total_amount');
+        
+        $netBetween = fn ($from, $to) => (float) Order::whereBetween('created_at', [$from, $to])->sum('total_amount')
+            - (float) \App\Models\OrderReturn::whereBetween('created_at', [$from, $to])->sum('refund_amount');
+        $yesterdaySales = $netBetween($today->copy()->subDay(), $today->copy()->subSecond());
 
-        $trend = collect(range(6, 0))->map(function ($daysAgo) {
+        $trend = collect(range(6, 0))->map(function ($daysAgo) use ($netBetween) {
             $day = now()->subDays($daysAgo)->startOfDay();
             return [
                 'label' => $day->format('D'),
-                'total' => (float) Order::whereBetween('created_at', [$day, $day->copy()->endOfDay()])->sum('total_amount'),
+                'total' => $netBetween($day, $day->copy()->endOfDay()),
             ];
         });
 
-        // Top sellers over the last 30 days, aggregated from each invoice's cart.
+        
         $sold = [];
-        Order::where('created_at', '>=', now()->subDays(30))->get(['cart_items'])->each(function ($order) use (&$sold) {
-            foreach ($order->cart_items ?? [] as $item) {
+        Order::with('returns')->where('created_at', '>=', now()->subDays(30))->get()->each(function ($order) use (&$sold) {
+            foreach ($order->netLines() as $item) {
                 $name = $item['name'] ?? 'Unknown';
                 $sold[$name] = ($sold[$name] ?? 0) + (int) ($item['qty'] ?? 0);
             }
         });
         arsort($sold);
 
-        // Reorder suggestions: units sold per day over 30 days vs. what is on hand.
+        
         $reorder = Medicine::whereIn('name', array_keys($sold))->get()->map(function ($m) use ($sold) {
             $perDay = $sold[$m->name] / 30;
             $daysLeft = $perDay > 0 ? $m->stock / $perDay : INF;
