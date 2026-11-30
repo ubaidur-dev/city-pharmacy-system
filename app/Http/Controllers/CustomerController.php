@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Support\SmartSearch;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -11,25 +12,30 @@ class CustomerController extends Controller
     public function index(Request $request)
     {
         $q = trim((string) $request->query('q', ''));
-        $customers = Customer::query()
-            ->when($q !== '', fn ($query) => $query->where(function ($w) use ($q) {
-                $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $q) . '%';
-                $w->where('name', 'like', $like)->orWhere('phone', 'like', $like);
-            }))
-            ->withCount('orders')->withSum('orders', 'total_amount')
-            ->orderByDesc('orders_sum_total_amount')->paginate(20)->withQueryString();
+        $query = Customer::query()
+            ->withCount('orders')->withSum('orders', 'total_amount')->withSum('returns', 'refund_amount')
+            
+            ->orderByRaw('(select coalesce(sum(total_amount), 0) from orders where orders.customer_id = customers.id)
+                - (select coalesce(sum(refund_amount), 0) from order_returns join orders on orders.id = order_returns.order_id where orders.customer_id = customers.id) desc');
+
+        $customers = $q === ''
+            ? $query->paginate(20)->withQueryString()
+            : SmartSearch::paginate(SmartSearch::rank($query->get(), $q, fn ($c) => [
+                $c->name, $c->phone, $c->email, $c->allergies, $c->notes, $c->orders_count,
+                number_format(($c->orders_sum_total_amount ?? 0) - ($c->returns_sum_refund_amount ?? 0), 2, '.', ''),
+            ]), 20);
 
         return view('customers', ['customers' => $customers, 'q' => $q, 'refills' => $this->refillsDue()]);
     }
 
     public function show(Customer $customer)
     {
-        $orders = $customer->orders()->latest()->get();
+        $orders = $customer->orders()->with('returns')->latest()->get();
 
         return view('customer-show', [
             'customer' => $customer,
             'orders' => $orders,
-            'spent' => (float) $orders->sum('total_amount'),
+            'spent' => (float) $orders->sum(fn ($o) => $o->netTotal()),
             'usual' => $this->purchaseHistory($orders)->map(fn ($dates, $name) => ['name' => $name, 'times' => $dates->count(), 'last' => $dates->max()])->sortByDesc('times')->take(8),
         ]);
     }
@@ -50,15 +56,15 @@ class CustomerController extends Controller
         }
         $customer->update($data + ['phone_key' => $key]);
 
-        return back()->with('success', 'Customer saved.');
+        return back()->with('success', 'Customer saved successfully');
     }
 
-    /** medicine name => collection of purchase dates (Y-m-d) */
+    
     private function purchaseHistory($orders)
     {
         $history = [];
         foreach ($orders as $order) {
-            foreach ($order->cart_items ?? [] as $line) {
+            foreach ($order->netLines() as $line) {
                 $history[$line['name']][] = $order->created_at->toDateString();
             }
         }
@@ -66,11 +72,11 @@ class CustomerController extends Controller
         return collect($history)->map(fn ($d) => collect($d)->unique()->sort()->values());
     }
 
-    /** Repeat purchases: when a customer's usual interval says they are about to run out. */
+    
     private function refillsDue()
     {
         $due = collect();
-        Customer::whereHas('orders')->with('orders')->get()->each(function ($customer) use (&$due) {
+        Customer::whereHas('orders')->with('orders.returns')->get()->each(function ($customer) use (&$due) {
             $this->purchaseHistory($customer->orders)->each(function ($dates, $name) use ($customer, &$due) {
                 if ($dates->count() < 2) {
                     return;
