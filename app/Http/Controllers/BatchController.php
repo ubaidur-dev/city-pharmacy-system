@@ -30,7 +30,7 @@ class BatchController extends Controller
 
         DB::transaction(fn () => $medicine->addBatch($data['batch_no'], $data['expiry_date'], (int) $data['quantity'], $data['cost_price'] ?? null));
 
-        return back()->with('success', "Received {$data['quantity']} units into batch {$data['batch_no']}.");
+        return back()->with('success', "{$data['quantity']} units added to batch {$data['batch_no']}");
     }
 
     public function destroy(Medicine $medicine, MedicineBatch $batch)
@@ -43,6 +43,6 @@ class BatchController extends Controller
             $medicine->syncFromBatches();
         });
 
-        return back()->with('success', 'Batch removed and stock recalculated.');
+        return back()->with('success', 'Batch removed successfully');
     }
 }
