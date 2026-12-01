@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Medicine;
+use App\Support\SmartSearch;
 use App\Models\AuditLog;
 use App\Models\Customer;
 use App\Models\Order;
@@ -20,7 +21,6 @@ class MedicineController
 {
     public function __construct()
     {
-        // Admin Security Sharing
         $adminSetting = AdminSecurity::first();
         if (!$adminSetting) {
             $adminSetting = AdminSecurity::create([
@@ -31,7 +31,6 @@ class MedicineController
         View::share('adminSetting', $adminSetting);
         View::share('profileSetting', AdminSetting::first());
 
-        // Global Theme Settings Sharing (Auto Load for Layout)
         $globalTheme = ThemeSetting::first();
         if (!$globalTheme) {
             $globalTheme = ThemeSetting::create([
@@ -55,22 +54,44 @@ class MedicineController
     {
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
             'phone' => 'nullable|string|max:30',
             'designation' => 'nullable|string|max:255',
             'address' => 'nullable|string|max:500',
             'bio' => 'nullable|string|max:1000',
-            'profile_image' => 'nullable|image|max:2048',
         ]);
 
         $admin = AdminSetting::first() ?? new AdminSetting();
-        if ($request->hasFile('profile_image')) {
-            $data['profile_image'] = $request->file('profile_image')->store('profiles', 'public');
-        }
-        $admin->fill($data)->save();
+        $admin->fill($data + ['email' => $request->user()->email])->save();
         $request->user()->update(['name' => $data['name']]);
 
-        return redirect()->back()->with('success', 'Profile updated successfully!');
+        return redirect()->back()->with('success', 'Profile updated successfully');
+    }
+
+    public function updatePhoto(Request $request)
+    {
+        $request->validate(['profile_image' => 'required|image|max:2048']);
+
+        $admin = AdminSetting::first()
+            ?? new AdminSetting(['name' => $request->user()->name, 'email' => $request->user()->email]);
+        $old = $admin->profile_image;
+        $admin->profile_image = $request->file('profile_image')->store('profiles', 'public');
+        $admin->save();
+        if ($old) {
+            Storage::disk('public')->delete($old);
+        }
+
+        return redirect()->back()->with('success', 'Profile photo updated successfully');
+    }
+
+    public function deletePhoto()
+    {
+        $admin = AdminSetting::first();
+        if ($admin?->profile_image) {
+            Storage::disk('public')->delete($admin->profile_image);
+            $admin->update(['profile_image' => null]);
+        }
+
+        return redirect()->back()->with('success', 'Profile photo removed successfully');
     }
 
     public function updatePassword(Request $request)
@@ -80,29 +101,19 @@ class MedicineController
 
     public function securityView()
     {
-        $admin = AdminSecurity::first();
-        return view('security', compact('admin'));
+        return view('security');
     }
 
     public function updateEmail(Request $request)
     {
         $request->validate([
-            'email' => 'required|email|max:255'
+            'email' => 'required|email|max:255|unique:users,email,' . $request->user()->id,
         ]);
 
-        $admin = AdminSecurity::first();
+        $request->user()->update(['email' => $request->email]);
+        AuditLog::record('user.email', "{$request->user()->name} changed their sign-in email");
 
-        if (!$admin) {
-            $admin = new AdminSecurity();
-        }
-
-        $admin->email = $request->email;
-        $admin->save();
-
-        // Login now runs on the users table, so keep it in step.
-        $request->user()?->update(['email' => $request->email]);
-
-        return redirect()->back()->with('success', 'Email address updated successfully in database!');
+        return redirect()->back()->with('success', 'Email address updated successfully');
     }
 
     public function updateSecurityPassword(Request $request)
@@ -116,15 +127,10 @@ class MedicineController
             return redirect()->back()->withErrors(['current_password' => 'Your current password does not match our records!']);
         }
 
-        // Login runs on the users table (hashed by the model cast).
         $request->user()->update(['password' => $request->new_password]);
 
-        return redirect()->back()->with('success', 'Password successfully changed and secured in database!');
+        return redirect()->back()->with('success', 'Password changed successfully');
     }
-
-    // ==========================================
-    // THEME & COLOR SETTINGS METHODS
-    // ==========================================
 
     public function themeView()
     {
@@ -149,29 +155,32 @@ class MedicineController
         $theme->interface_mode = $request->interface_mode;
         $theme->save();
 
-        return redirect()->back()->with('success', 'Theme & appearance preferences updated successfully in database!');
+        return redirect()->back()->with('success', 'Appearance settings saved successfully');
     }
-
-    // ==========================================
-    // YOUR EXISTING MEDICINE METHODS
-    // ==========================================
 
     public function indexView(Request $request)
     {
-        $query = Medicine::query();
-
         if ($request->filled('search')) {
-            $searchTerm = $request->search;
-            $query->where(function ($q) use ($searchTerm) {
-                $q->where('name', 'like', '%' . $searchTerm . '%')
-                  ->orWhere('category', 'like', '%' . $searchTerm . '%')
-                  ->orWhere('company', 'like', '%' . $searchTerm . '%');
-            });
+            $matches = SmartSearch::rank(Medicine::all(), (string) $request->search, fn ($m) => [
+                $m->name, $m->generic_name, $m->category, $m->company, $m->barcode, $m->price, $m->stock, $m->expiry_date,
+            ]);
+            $medicines = SmartSearch::paginate($matches, 15);
+        } else {
+            $medicines = Medicine::query()->paginate(15)->appends($request->all());
         }
 
-        $medicines = $query->paginate(15)->appends($request->all());
+        $distinct = fn (string $column) => Medicine::whereNotNull($column)->where($column, '!=', '')
+            ->distinct()->orderBy($column)->pluck($column);
 
-        return view('medicines', compact('medicines'));
+        $suggestions = [
+            'name' => Medicine::orderBy('name')->get(['id', 'name', 'category', 'company', 'stock'])
+                ->map(fn ($m) => ['id' => $m->id, 'label' => $m->name, 'category' => $m->category, 'company' => $m->company, 'stock' => $m->stock]),
+            'category' => $distinct('category'),
+            'company' => $distinct('company'),
+            'generic_name' => $distinct('generic_name'),
+        ];
+
+        return view('medicines', compact('medicines', 'suggestions'));
     }
 
     public function storeView(Request $request)
@@ -199,7 +208,7 @@ class MedicineController
             ]);
         });
 
-        return redirect('/medicines')->with('success', 'Medicine added successfully!');
+        return redirect('/medicines')->with('success', 'Medicine added successfully');
     }
 
     public function updateView(Request $request, $id)
@@ -236,13 +245,12 @@ class MedicineController
             } elseif ($diff < 0) {
                 $medicine->deductFefo(-$diff, false);
             } elseif ($medicine->batches()->where('quantity', '>', 0)->count() === 1) {
-                // One live batch: the expiry typed here is for that batch.
                 $medicine->batches()->where('quantity', '>', 0)->update(['expiry_date' => $validated['expiry_date']]);
                 $medicine->syncFromBatches();
             }
         });
 
-        return redirect('/medicines')->with('success', 'Medicine updated successfully!');
+        return redirect('/medicines')->with('success', 'Medicine updated successfully');
     }
 
     public function destroyView($id)
@@ -251,7 +259,7 @@ class MedicineController
         AuditLog::record('medicine.deleted', "Deleted {$medicine->name} (stock {$medicine->stock})", ['id' => $medicine->id]);
         $medicine->delete();
 
-        return redirect('/medicines')->with('success', 'Medicine deleted successfully!');
+        return redirect('/medicines')->with('success', 'Medicine deleted successfully');
     }
 
     public function suppliersView()
@@ -266,7 +274,6 @@ class MedicineController
 
         $emptyStockMedicines = Medicine::where('stock', 0)->get();
         $lowStockMedicines = Medicine::where('stock', '>', 0)->where('stock', '<', $settings->low_stock_threshold)->get();
-        // Only medicines that still have units on hand can be "expiring".
         $expiringMedicines = Medicine::where('stock', '>', 0)
             ->where('expiry_date', '<=', now()->addDays($settings->expiry_warning_days))->get();
 
@@ -276,7 +283,8 @@ class MedicineController
     public function salesBillingView()
     {
         $medicines = Medicine::all();
-        $orders = Order::with('returns')->orderBy('created_at', 'desc')->get(); 
+        $orders = Order::with(['returns', 'user:id,name'])->orderBy('created_at', 'desc')->get()
+            ->each(fn ($o) => $o->setAttribute('cashier_name', $o->user?->name)->makeHidden('user'));
         
         return view('sales-billing', compact('medicines', 'orders'));
     }
@@ -320,7 +328,6 @@ class MedicineController
                         if ($medicine->sellableStock() < $item['qty']) {
                             throw new \RuntimeException("Insufficient sellable stock for {$medicine->name}. Available (not expired): {$medicine->sellableStock()}, requested: {$item['qty']}.");
                         }
-                        // The database price always wins over whatever the browser sent.
                         $price = (float) $medicine->price;
                         $batches = $medicine->deductFefo((int) $item['qty']);
                     }
@@ -344,7 +351,6 @@ class MedicineController
                     $customer = Customer::lockForUpdate()->find($customer->id);
                 }
 
-                // Loyalty: redeem what the customer has (never more than the bill), then earn on what is actually paid.
                 $loyaltyOn = $settings->loyalty_earn_per > 0 && $customer;
                 $redeemed = 0;
                 if ($loyaltyOn && $settings->loyalty_point_value > 0) {
@@ -357,6 +363,7 @@ class MedicineController
                 }
 
                 return Order::create([
+                    'user_id'        => $request->user()->id,
                     'customer_id'    => $customer?->id,
                     'rx_prescriber'  => $validated['rx_prescriber'] ?? null,
                     'rx_number'      => $validated['rx_number'] ?? null,
@@ -380,19 +387,18 @@ class MedicineController
             return response()->json(['success' => false, 'message' => $e->getMessage(), 'errors' => [$e->getMessage()]], 422);
         }
 
-        // Invoice number comes from the row id, so it can never collide.
         $order->update(['invoice_number' => 'INV-' . now()->format('Y') . '-' . str_pad($order->id, 5, '0', STR_PAD_LEFT)]);
         AuditLog::record('sale.created', "{$order->invoice_number} for {$order->total_amount}", ['order_id' => $order->id, 'items' => $order->total_items]);
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Invoice generated, stock updated and saved to history successfully!',
+                'message' => 'Sale completed successfully',
                 'order'   => $order
             ], 200);
         }
 
-        return back()->with('success', 'Invoice generated, stock updated and saved to history successfully!');
+        return back()->with('success', 'Sale completed successfully');
     }
 
     public function destroyOrder($id)
