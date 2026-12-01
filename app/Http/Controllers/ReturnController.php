@@ -11,17 +11,21 @@ use Illuminate\Support\Facades\DB;
 
 class ReturnController extends Controller
 {
+    public const DAMAGED = 'Damaged / defective';
+
     public function store(Request $request, Order $order)
     {
         $data = $request->validate([
-            'reason' => 'nullable|string|max:255',
+            'reason' => 'required|string|max:255',
             'items' => 'required|array|min:1',
             'items.*.index' => 'required|integer|min:0',
             'items.*.qty' => 'required|integer|min:1',
         ]);
 
         try {
-            $return = DB::transaction(function () use ($order, $data, $request) {
+            $restock = $data['reason'] !== self::DAMAGED;
+
+            $return = DB::transaction(function () use ($order, $data, $request, $restock) {
                 $order = Order::lockForUpdate()->findOrFail($order->id);
                 $lines = $order->cart_items ?? [];
                 $already = $order->returned_map;
@@ -41,17 +45,15 @@ class ReturnController extends Controller
 
                     $amount = round($line['price'] * $row['qty'] * $ratio, 2);
                     $refund += $amount;
-                    $returned[] = ['index' => $i, 'name' => $line['name'], 'qty' => $row['qty'], 'amount' => $amount];
+                    $returned[] = ['index' => $i, 'name' => $line['name'], 'qty' => $row['qty'], 'amount' => $amount, 'restocked' => $restock];
 
-                    if (is_numeric($line['id'] ?? null) && $medicine = Medicine::find($line['id'])) {
+                    if ($restock && is_numeric($line['id'] ?? null) && $medicine = Medicine::find($line['id'])) {
                         $this->restock($medicine, $line, $already[$i] ?? 0, $row['qty']);
                     }
                 }
 
-                // Never refund more than the customer paid, even after rounding.
                 $refund = min(round($refund, 2), round($order->total_amount - $refundedSoFar, 2));
 
-                // Points earned on goods that came back are taken back too.
                 if ($order->customer_id && $order->points_earned > 0 && $order->total_amount > 0) {
                     $clawback = (int) floor($order->points_earned * min(1, $refund / $order->total_amount));
                     $customer = \App\Models\Customer::lockForUpdate()->find($order->customer_id);
@@ -70,15 +72,13 @@ class ReturnController extends Controller
             return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         }
 
-        AuditLog::record('sale.returned', "Return on {$order->invoice_number}: refund {$return->refund_amount}", ['reason' => $data['reason'] ?? null]);
+        $note = $restock ? '' : ' (damaged, not restocked)';
+        AuditLog::record('sale.returned', "Return on {$order->invoice_number}: refund {$return->refund_amount}{$note}", ['reason' => $data['reason'], 'items' => $return->items]);
 
-        return response()->json(['success' => true, 'refund' => $return->refund_amount, 'message' => 'Return recorded and stock restored.']);
+        return response()->json(['success' => true, 'refund' => $return->refund_amount,
+            'message' => $restock ? 'Return recorded and stock restored.' : 'Return recorded. Damaged items were not put back into stock.']);
     }
 
-    /**
-     * Give units back to the batches they were sold from (in the order they were taken),
-     * skipping the units already returned earlier.
-     */
     private function restock(Medicine $medicine, array $line, int $alreadyReturned, int $qty): void
     {
         $skip = $alreadyReturned;
@@ -102,7 +102,6 @@ class ReturnController extends Controller
             $left -= $give;
         }
 
-        // Older invoices carry no batch info: return into a dedicated batch.
         if ($left > 0) {
             $expiry = $medicine->batches()->max('expiry_date') ?? $medicine->expiry_date;
             $batch = $medicine->batches()->where('batch_no', 'RETURNED')->whereDate('expiry_date', $expiry)->first();
