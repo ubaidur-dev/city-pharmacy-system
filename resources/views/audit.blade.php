@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Activity Log')
+@section('title', 'Activity')
 
 @section('content')
 <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
