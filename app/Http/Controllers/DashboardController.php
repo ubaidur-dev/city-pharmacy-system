@@ -14,7 +14,7 @@ class DashboardController extends Controller
         $todayOrders = Order::where('created_at', '>=', $today);
         $todaySales = (float) $todayOrders->sum('total_amount') - (float) \App\Models\OrderReturn::where('created_at', '>=', $today)->sum('refund_amount');
         $todayCount = $todayOrders->count();
-        
+
         $netBetween = fn ($from, $to) => (float) Order::whereBetween('created_at', [$from, $to])->sum('total_amount')
             - (float) \App\Models\OrderReturn::whereBetween('created_at', [$from, $to])->sum('refund_amount');
         $yesterdaySales = $netBetween($today->copy()->subDay(), $today->copy()->subSecond());

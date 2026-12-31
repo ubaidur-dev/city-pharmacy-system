@@ -14,7 +14,7 @@ class CustomerController extends Controller
         $q = trim((string) $request->query('q', ''));
         $query = Customer::query()
             ->withCount('orders')->withSum('orders', 'total_amount')->withSum('returns', 'refund_amount')
-            
+
             ->orderByRaw('(select coalesce(sum(total_amount), 0) from orders where orders.customer_id = customers.id)
                 - (select coalesce(sum(refund_amount), 0) from order_returns join orders on orders.id = order_returns.order_id where orders.customer_id = customers.id) desc');
 

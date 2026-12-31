@@ -35,7 +35,7 @@
             <form action="{{ url('/admin/security/email/update') }}" method="POST" class="space-y-5">
                 @csrf
                 @method('PUT')
-                
+
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-2">Current Email Address</label>
                     <input type="email" value="{{ $admin->email ?? 'ubaid@citypharmacy.com' }}" disabled class="w-full px-4 py-3 border border-slate-200 bg-slate-100 rounded-xl text-base text-slate-500 cursor-not-allowed">
@@ -63,7 +63,7 @@
             <form action="{{ url('/admin/security/password/update') }}" method="POST" class="space-y-6">
                 @csrf
                 @method('PUT')
-                
+
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-2">Current Password</label>
                     <input type="password" name="current_password" required placeholder="••••••••" class="w-full px-4 py-3 border border-slate-300 rounded-xl text-base focus:ring-2 focus:ring-navy-500 outline-none">

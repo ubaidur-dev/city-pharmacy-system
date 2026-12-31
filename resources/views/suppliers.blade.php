@@ -21,7 +21,7 @@
     </div>
 
     <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-        
+
         <div class="px-8 py-6 border-b border-slate-100 flex items-center justify-between">
             <div class="flex items-center space-x-3">
                 <svg class="w-6 h-6 text-navy-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -47,7 +47,7 @@
                     <tr class="supplier-row hover:bg-slate-50/60 transition">
                         <td class="py-5 px-8 text-center font-bold text-slate-500 text-base">{{ $index + 1 }}</td>
                         <td class="py-5 px-8 font-bold text-slate-900 text-base">{{ $supplier->company }}</td>
-                        
+
                         <td class="py-5 px-8">
                             <span class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-sm font-bold bg-navy-50 text-navy-700 border border-navy-200 shadow-2xs">
                                 <svg class="w-4 h-4 text-navy-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -68,9 +68,9 @@
 
                             <div id="modal-{{ $index }}" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
                                 <div class="bg-white rounded-3xl shadow-2xl max-w-4xl w-full p-8 text-left relative max-h-[90vh] flex flex-col border border-slate-100">
-                                    
+
                                     <div id="print-area-{{ $index }}" class="flex flex-col flex-grow overflow-hidden">
-                                        
+
                                         <div class="flex items-center justify-between pb-6 mb-6 border-b border-slate-200">
                                             <div class="flex items-center space-x-3">
                                                 <img src="/images/cityy_logo.png" alt="City Pharmacy Logo" class="h-10 sm:h-12 w-auto object-contain mix-blend-multiply">
@@ -113,7 +113,7 @@
                                                         @foreach($companyMedicines as $med)
                                                         <tr class="hover:bg-slate-50/50 transition">
                                                             <td class="py-4 px-5 font-bold text-slate-900 whitespace-nowrap text-base">{{ $med->name }}</td>
-                                                            
+
                                                             <td class="py-4 px-5 whitespace-nowrap">
                                                                 <span class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-sm font-bold bg-slate-100 text-slate-800 border border-slate-200 shadow-2xs">
                                                                     {{ $med->category }}

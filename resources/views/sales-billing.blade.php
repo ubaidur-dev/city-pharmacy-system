@@ -62,7 +62,7 @@
                     </div>
                     <h3 class="font-bold text-slate-900 text-lg">1. Select Billing Channel</h3>
                 </div>
-                
+
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <button type="button" id="btn-customer" onclick="setBillingType('customer')" class="py-3 px-4 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 font-semibold text-base transition flex items-center justify-start space-x-2.5 hover:border-navy-300 hover:bg-navy-50/40 shadow-sm">
                         <svg class="w-5 h-5 text-slate-600 shrink-0 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
@@ -77,7 +77,7 @@
                         <span>Clinic Ward</span>
                     </button>
                 </div>
-                
+
                 <div class="mt-6 space-y-4">
                     <div id="customer-fields" class="billing-fields hidden">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -143,7 +143,7 @@
                     </div>
                     <h3 class="font-bold text-slate-900 text-lg">2. Add Medicines To Cart</h3>
                 </div>
-                
+
                 <div class="mb-5">
                     <label class="block text-sm font-semibold text-slate-700 mb-2">Scan barcode <span class="text-slate-400 font-medium">(or type exact name + Enter)</span></label>
                     <input type="text" id="scan_input" autocomplete="off" placeholder="Ready to scan…  F2 to focus" class="w-full px-4 py-3.5 bg-navy-50/60 border-2 border-navy-200 rounded-xl text-lg font-semibold text-slate-900 focus:outline-none focus:border-navy-500 transition placeholder-slate-400">
@@ -220,7 +220,7 @@
 
         <div class="lg:col-span-5 space-y-6">
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-6">
-                
+
                 <div class="flex items-center space-x-3 pb-4 border-b border-slate-100">
                     <div class="p-2 bg-navy-50 text-navy-600 rounded-xl flex-shrink-0">
                         <svg class="w-6 h-6 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
@@ -255,7 +255,7 @@
                 </div>
                 <div id="cash-tender-box" class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3 hidden">
                     <label class="block text-sm font-semibold text-slate-700">Cash Received From Patient</label>
-                    <input type="number" id="cash_tendered" oninput="calculateTotals()" placeholder="Enter amount received..." class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-base text-slate-800 font-bold focus:outline-none focus:ring-2 focus:ring-navy-500 transition shadow-sm placeholder-slate-400">                    
+                    <input type="number" id="cash_tendered" oninput="calculateTotals()" placeholder="Enter amount received..." class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-base text-slate-800 font-bold focus:outline-none focus:ring-2 focus:ring-navy-500 transition shadow-sm placeholder-slate-400">
                     <div class="flex justify-between items-center pt-3 border-t border-slate-200">
                         <span class="text-sm font-bold text-slate-600 uppercase tracking-wider">Change Due:</span>
                         <span id="change_due_display" class="font-extrabold text-navy-700 text-xl">{{ $cur }} 0.00</span>
@@ -331,7 +331,7 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     </div>
                     <input type="text" id="ledger-search" onkeyup="filterLedgerTable()" placeholder="Search invoice or patient..." class="w-full pl-11 pr-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-navy-500 transition shadow-sm placeholder-slate-400">
-                </div>      
+                </div>
                 <button type="button" onclick="printPaymentHistory()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold rounded-xl border border-slate-300 shadow-sm transition flex items-center justify-center space-x-1.5 shrink-0">
                 <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H7a2 2 0 00-2 2v4h10z"/></svg>
                 <span>Print</span>
@@ -341,7 +341,7 @@
                 <span>Export CSV</span>
             </button>
             </div>
-        </div>       
+        </div>
         <div class="overflow-x-auto">
     <table id="payment-history-table" class="w-full text-left border-collapse">
         <thead>
@@ -358,7 +358,7 @@
         </thead>
         <tbody id="sales-ledger-body" class="divide-y divide-slate-100 text-base text-slate-700">
             @forelse($orders as $order)
-                <tr class="hover:bg-slate-50 transition" 
+                <tr class="hover:bg-slate-50 transition"
                     id="order-row-{{ $order->id }}"
                     data-invoice="{{ $order->invoice_number }}"
                     data-date="{{ $order->created_at->format('d M Y, h:i A') }}"
@@ -370,7 +370,7 @@
                     data-discount="{{ $order->discount ?? 0 }}"
                     data-tax="{{ $order->tax ?? 0 }}"
                     data-total="{{ $order->total_amount }}">
-                    
+
                     <td class="py-4 px-8 font-black text-navy-700">{{ $order->invoice_number }}</td>
                     <td class="py-4 px-8 font-semibold text-slate-600 text-sm">{{ $order->created_at->format('d M Y, h:i A') }}</td>
                     <td class="py-4 px-8 font-black text-slate-900">{{ $order->patient_name }}</td>
@@ -399,11 +399,11 @@
         </div>
     </div>
     <div id="invoice-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 hidden">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5" style="font-family: 'Inter', sans-serif;">            
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5" style="font-family: 'Inter', sans-serif;">
             <div class="border-b border-slate-200 pb-3 space-y-2">
                 <div class="flex items-center justify-between">
                     <img src="{{ asset('images/cityy_logo.png') }}" alt="City Pharmacy Logo" class="h-10 w-auto object-contain">
-                </div>        
+                </div>
                 <div class="flex justify-start items-center pt-1">
                     <p id="invoice-subtitle" class="text-xs text-slate-500 font-bold tracking-tight text-left">Verified Counter Cash Receipt</p>
                     <span id="invoice-modal-title" class="hidden"></span>
@@ -457,13 +457,13 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="text-center pt-3 border-t border-dashed border-slate-200 text-xs text-slate-400 font-bold space-y-0.5">
                     <p class="text-slate-800 font-extrabold text-xs">Thank you for trusting City Pharmacy!</p>
                     <p class="text-[11px] text-slate-400">Official Patient Receipt • Please retain for your records</p>
                 </div>
             </div>
-            
+
             <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-4">
                 <span class="text-sm text-slate-400 font-semibold">Ready for print</span>
                 <div class="flex items-center space-x-2">
@@ -478,7 +478,7 @@
             </div>
         </div>
     </div>
-    
+
 
     <div id="held-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
         <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-8">

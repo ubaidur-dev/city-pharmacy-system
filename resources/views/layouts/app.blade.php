@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'City Pharmacy Store')</title>
-    
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -20,11 +20,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    
+
     @php
         $currentTheme = $globalTheme ?? $theme ?? null;
         $selectedColor = $currentTheme->primary_color ?? 'navy';
-        
+
         $colorMap = [
             'navy' => ['bg' => '#1e3a8a', 'hover' => '#172554', 'light_bg' => '#eff6ff', 'border' => '#bfdbfe', 'text' => '#1e3a8a'],
             'indigo'  => ['bg' => '#4f46e5', 'hover' => '#4338ca', 'light_bg' => '#eef2ff', 'border' => '#c7d2fe', 'text' => '#3730a3'],

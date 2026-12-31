@@ -12,12 +12,12 @@ return new class extends Migration
     {
         Schema::create('medicines', function (Blueprint $table) {
         $table->id();
-        $table->string('name');           
-        $table->string('category');       
-        $table->string('company');        
-        $table->decimal('price', 8, 2);   
-        $table->integer('stock');         
-        $table->date('expiry_date');      
+        $table->string('name');
+        $table->string('category');
+        $table->string('company');
+        $table->decimal('price', 8, 2);
+        $table->integer('stock');
+        $table->date('expiry_date');
         $table->timestamps();
     });
     }

@@ -104,7 +104,7 @@
                             {{ ($medicines->currentPage() - 1) * $medicines->perPage() + $index + 1 }}
                         </td>
                         <td class="med-name py-5 px-8 font-bold text-slate-900 text-base">{{ $medicine->name }}</td>
-                        
+
                         <td class="py-5 px-8">
                             <span class="med-cat inline-flex items-center px-3.5 py-1.5 rounded-lg text-sm font-bold bg-slate-100 text-slate-800 border border-slate-200 shadow-2xs">
                                 {{ $medicine->category }}

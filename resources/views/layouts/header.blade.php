@@ -47,7 +47,7 @@
                 </button>
 
                 <div x-show="open"
-                     @click.away="open = false" 
+                     @click.away="open = false"
                      x-cloak
                      style="display: none;"
                      class="absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-slate-100 py-3 z-[999] text-left">
@@ -94,7 +94,7 @@
                 </div>
             </div>
         </div>
-        
+
     </div>
     <nav x-show="menu" x-cloak style="display:none" class="lg:hidden border-t border-slate-200 bg-white px-4 py-3 grid grid-cols-2 gap-2 text-base font-semibold text-slate-700">
         <a href="/dashboard" class="px-4 py-3 rounded-xl {{ request()->is('dashboard*') ? 'bg-navy-50 text-navy-700 font-bold' : 'hover:bg-slate-50' }}">{{ __("Dashboard") }}</a>
