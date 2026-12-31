@@ -1,16 +1,16 @@
 # City Pharmacy
 
-A pharmacy management system built with Laravel for day-to-day retail pharmacy operations: inventory with expiry tracking, point-of-sale billing, purchasing, customer records, and compliance reporting for controlled drugs.
+A pharmacy management system built with Laravel for day-to-day retail pharmacy operations. It covers inventory with expiry tracking, point-of-sale billing, purchasing, customer records, and compliance reporting for controlled drugs.
 
 It's built for a single-store setup with an owner and cashier role, not a multi-tenant SaaS, the kind of system a small to mid-sized pharmacy would actually run on.
 
 ## What it does
 
 **Inventory**
-Medicines are tracked in batches, each with its own batch number, expiry date, cost price and quantity. Stock sold at the counter is deducted first-expiry-first-out (FEFO), so older stock clears before newer stock, and the system always knows which batch a sale came from — which matters when that stock is later returned.
+Medicines are tracked in batches, each with its own batch number, expiry date, cost price and quantity. Stock sold at the counter is deducted first-expiry-first-out (FEFO), so older stock clears before newer stock, and the system always knows which batch a sale came from. That matters when that stock is later returned.
 
 **Point of sale**
-A single-screen billing flow: scan or search a medicine, add it to the cart, and check out. Before a sale is completed, the system cross-checks the cart against the customer's known allergies and a built-in list of drug interactions (duplicate therapy, NSAID + anticoagulant, SSRI + tramadol, and similar well-documented pairs), and flags out-of-stock substitutes with the same active ingredient. Bills can be held and resumed later, and a completed sale can be partially or fully returned, with stock restored to the batches it was taken from.
+A single-screen billing flow where the cashier scans or searches for a medicine, adds it to the cart, and checks out. Before a sale is completed, the system cross-checks the cart against the customer's known allergies and a built-in list of drug interactions (duplicate therapy, NSAID + anticoagulant, SSRI + tramadol, and similar well-documented pairs), and flags out-of-stock substitutes with the same active ingredient. Bills can be held and resumed later, and a completed sale can be partially or fully returned, with stock restored to the batches it was taken from.
 
 **Customers**
 Walk-in and registered customers are tracked by phone number. Each customer has an allergy list used in the POS safety check, a purchase history, and a loyalty points balance that is earned and redeemed automatically during billing. The system also flags customers who are likely due for a refill based on how often they've bought a recurring medicine.
@@ -32,8 +32,8 @@ Price changes, manual stock adjustments, sales, returns and deletions are record
 
 ## Roles
 
-- **Owner** — full access: purchasing, reports, controlled-drug register, audit log, store settings, user security.
-- **Cashier** — point of sale, inventory lookup, customer lookup. No access to purchasing, reports or settings.
+- **Owner** has full access to purchasing, reports, the controlled-drug register, the audit log, store settings, and user security.
+- **Cashier** has access to point of sale, inventory lookup, and customer lookup, but not purchasing, reports, or settings.
 
 ## Tech Stack
 
@@ -83,11 +83,11 @@ To load sample medicines and a couple of test logins (owner and cashier), run:
 php artisan db:seed
 ```
 
-`TestUsersSeeder` only runs in a local environment — it refuses to run anywhere else.
+`TestUsersSeeder` only runs in a local environment. It refuses to run anywhere else.
 
 ## Project structure
 
-Nothing unusual for a Laravel app: controllers in `app/Http/Controllers`, models in `app/Models`, views in `resources/views`. The one addition worth knowing about is `app/Support/DrugKnowledge.php`, which holds the ingredient classes, interaction pairs and allergy classes used by the POS safety check — it's a plain PHP class, not a database table, so updating the interaction list is a code change, not a settings screen.
+Nothing unusual for a Laravel app. Controllers live in `app/Http/Controllers`, models in `app/Models`, views in `resources/views`. The one addition worth knowing about is `app/Support/DrugKnowledge.php`, which holds the ingredient classes, interaction pairs and allergy classes used by the POS safety check. It is a plain PHP class, not a database table, so updating the interaction list means changing code, not visiting a settings screen.
 
 ## Status
 
