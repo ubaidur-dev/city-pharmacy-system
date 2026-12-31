@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
-/** Known logins for development and testing. Refuses to run outside the local environment. */
 class TestUsersSeeder extends Seeder
 {
     public function run(): void

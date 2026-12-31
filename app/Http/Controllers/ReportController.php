@@ -26,7 +26,6 @@ class ReportController extends Controller
         $orders = Order::whereBetween('created_at', [$from, $to])->get();
         $refunds = (float) OrderReturn::whereBetween('created_at', [$from, $to])->sum('refund_amount');
 
-        // Cost of goods: only lines whose batches have a recorded cost count towards margin.
         $costs = MedicineBatch::whereNotNull('cost_price')->get()
             ->mapWithKeys(fn ($b) => [$b->medicine_id . '|' . $b->batch_no . '|' . $b->expiry_date->toDateString() => (float) $b->cost_price]);
 
@@ -102,10 +101,9 @@ class ReportController extends Controller
 
         return response()->streamDownload(function () use ($header, $rows) {
             $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF"); // so Excel reads UTF-8
+            fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, $header);
             foreach ($rows as $row) {
-                // Stop spreadsheet formula injection from user-typed text.
                 fputcsv($out, array_map(fn ($v) => is_string($v) && preg_match('/^[=+\-@]/', $v) ? "'" . $v : $v, $row));
             }
             fclose($out);

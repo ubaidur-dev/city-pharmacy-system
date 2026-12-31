@@ -17,7 +17,6 @@ class AuditLog extends Model
         return $this->belongsTo(User::class);
     }
 
-    /** Record who did what. Never lets a logging problem break the real action. */
     public static function record(string $action, string $summary, array $details = []): void
     {
         try {

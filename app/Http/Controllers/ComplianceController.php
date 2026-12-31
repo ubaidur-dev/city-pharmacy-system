@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 
 class ComplianceController extends Controller
 {
-    /** Every sale line of a controlled drug, with who it was dispensed to and on whose prescription. */
     public function controlled(Request $request)
     {
         $controlledIds = \App\Models\Medicine::where('is_controlled', true)->pluck('id')->all();

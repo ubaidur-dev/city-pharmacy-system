@@ -24,7 +24,6 @@ class DashboardController extends Controller
             ];
         });
 
-        // Top sellers over the last 30 days, aggregated from each invoice's cart.
         $sold = [];
         Order::where('created_at', '>=', now()->subDays(30))->get(['cart_items'])->each(function ($order) use (&$sold) {
             foreach ($order->cart_items ?? [] as $item) {
@@ -34,7 +33,6 @@ class DashboardController extends Controller
         });
         arsort($sold);
 
-        // Reorder suggestions: units sold per day over 30 days vs. what is on hand.
         $reorder = Medicine::whereIn('name', array_keys($sold))->get()->map(function ($m) use ($sold) {
             $perDay = $sold[$m->name] / 30;
             $daysLeft = $perDay > 0 ? $m->stock / $perDay : INF;

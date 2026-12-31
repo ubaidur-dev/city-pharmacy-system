@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 
 class PosController extends Controller
 {
-    /** Barcode scan (or exact name) -> medicine for the cart. */
     public function lookup(Request $request)
     {
         $code = trim((string) $request->query('code', ''));
@@ -32,7 +31,6 @@ class PosController extends Controller
         ]);
     }
 
-    /** Safety net while the cart changes: interactions, allergies, controlled drugs, out-of-stock alternatives. */
     public function check(Request $request)
     {
         $data = $request->validate([
@@ -98,7 +96,6 @@ class PosController extends Controller
         return response()->json(['id' => $bill->id]);
     }
 
-    /** Recalling a bill removes it from the held list. */
     public function resume(HeldBill $bill)
     {
         $payload = $bill->payload;

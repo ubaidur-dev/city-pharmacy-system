@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /** Brand => generic, only where the generic is certain. Extra brands can be set from the inventory screen. */
     private array $generics = [
         'Actos 15mg' => 'pioglitazone', 'Amlokind 5mg' => 'amlodipine', 'Amoxil' => 'amoxicillin', 'Atorva' => 'atorvastatin',
         'Augmentin' => 'amoxicillin-clavulanate', 'Azomax' => 'azithromycin', 'Betnesol' => 'betamethasone',
@@ -30,7 +29,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('phone', 40)->nullable();
-            $table->string('phone_key', 20)->nullable()->unique(); // digits only, used for matching
+            $table->string('phone_key', 20)->nullable()->unique();
             $table->string('email')->nullable();
             $table->date('date_of_birth')->nullable();
             $table->text('allergies')->nullable();
@@ -54,7 +53,6 @@ return new class extends Migration
         }
         DB::table('medicines')->where('name', 'Clonotril')->update(['is_controlled' => true]);
 
-        // Existing named customers with a real phone number become customer profiles.
         DB::table('orders')->where('channel', 'customer')->orderBy('id')->each(function ($o) {
             $key = preg_replace('/\D/', '', (string) $o->phone);
             if (strlen($key) < 6) {

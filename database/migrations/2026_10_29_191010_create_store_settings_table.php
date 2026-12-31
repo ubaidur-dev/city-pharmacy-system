@@ -19,7 +19,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Keep the tax the old billing screen was using so existing behaviour is unchanged until the owner edits it.
         DB::table('store_settings')->insert(['tax_rate' => 1.5, 'created_at' => now(), 'updated_at' => now()]);
     }
 

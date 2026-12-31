@@ -20,7 +20,6 @@ class MedicineController
 {
     public function __construct()
     {
-        // Admin Security Sharing
         $adminSetting = AdminSecurity::first();
         if (!$adminSetting) {
             $adminSetting = AdminSecurity::create([
@@ -31,7 +30,6 @@ class MedicineController
         View::share('adminSetting', $adminSetting);
         View::share('profileSetting', AdminSetting::first());
 
-        // Global Theme Settings Sharing (Auto Load for Layout)
         $globalTheme = ThemeSetting::first();
         if (!$globalTheme) {
             $globalTheme = ThemeSetting::create([
@@ -99,7 +97,6 @@ class MedicineController
         $admin->email = $request->email;
         $admin->save();
 
-        // Login now runs on the users table, so keep it in step.
         $request->user()?->update(['email' => $request->email]);
 
         return redirect()->back()->with('success', 'Email address updated successfully in database!');
@@ -116,15 +113,10 @@ class MedicineController
             return redirect()->back()->withErrors(['current_password' => 'Your current password does not match our records!']);
         }
 
-        // Login runs on the users table (hashed by the model cast).
         $request->user()->update(['password' => $request->new_password]);
 
         return redirect()->back()->with('success', 'Password successfully changed and secured in database!');
     }
-
-    // ==========================================
-    // THEME & COLOR SETTINGS METHODS
-    // ==========================================
 
     public function themeView()
     {
@@ -151,10 +143,6 @@ class MedicineController
 
         return redirect()->back()->with('success', 'Theme & appearance preferences updated successfully in database!');
     }
-
-    // ==========================================
-    // YOUR EXISTING MEDICINE METHODS
-    // ==========================================
 
     public function indexView(Request $request)
     {
@@ -236,7 +224,6 @@ class MedicineController
             } elseif ($diff < 0) {
                 $medicine->deductFefo(-$diff, false);
             } elseif ($medicine->batches()->where('quantity', '>', 0)->count() === 1) {
-                // One live batch: the expiry typed here is for that batch.
                 $medicine->batches()->where('quantity', '>', 0)->update(['expiry_date' => $validated['expiry_date']]);
                 $medicine->syncFromBatches();
             }
@@ -266,7 +253,6 @@ class MedicineController
 
         $emptyStockMedicines = Medicine::where('stock', 0)->get();
         $lowStockMedicines = Medicine::where('stock', '>', 0)->where('stock', '<', $settings->low_stock_threshold)->get();
-        // Only medicines that still have units on hand can be "expiring".
         $expiringMedicines = Medicine::where('stock', '>', 0)
             ->where('expiry_date', '<=', now()->addDays($settings->expiry_warning_days))->get();
 
@@ -276,8 +262,8 @@ class MedicineController
     public function salesBillingView()
     {
         $medicines = Medicine::all();
-        $orders = Order::with('returns')->orderBy('created_at', 'desc')->get(); 
-        
+        $orders = Order::with('returns')->orderBy('created_at', 'desc')->get();
+
         return view('sales-billing', compact('medicines', 'orders'));
     }
 
@@ -320,7 +306,6 @@ class MedicineController
                         if ($medicine->sellableStock() < $item['qty']) {
                             throw new \RuntimeException("Insufficient sellable stock for {$medicine->name}. Available (not expired): {$medicine->sellableStock()}, requested: {$item['qty']}.");
                         }
-                        // The database price always wins over whatever the browser sent.
                         $price = (float) $medicine->price;
                         $batches = $medicine->deductFefo((int) $item['qty']);
                     }
@@ -344,7 +329,6 @@ class MedicineController
                     $customer = Customer::lockForUpdate()->find($customer->id);
                 }
 
-                // Loyalty: redeem what the customer has (never more than the bill), then earn on what is actually paid.
                 $loyaltyOn = $settings->loyalty_earn_per > 0 && $customer;
                 $redeemed = 0;
                 if ($loyaltyOn && $settings->loyalty_point_value > 0) {
@@ -380,7 +364,6 @@ class MedicineController
             return response()->json(['success' => false, 'message' => $e->getMessage(), 'errors' => [$e->getMessage()]], 422);
         }
 
-        // Invoice number comes from the row id, so it can never collide.
         $order->update(['invoice_number' => 'INV-' . now()->format('Y') . '-' . str_pad($order->id, 5, '0', STR_PAD_LEFT)]);
         AuditLog::record('sale.created', "{$order->invoice_number} for {$order->total_amount}", ['order_id' => $order->id, 'items' => $order->total_items]);
 

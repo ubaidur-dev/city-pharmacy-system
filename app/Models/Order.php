@@ -36,7 +36,6 @@ class Order extends Model
         return $this->hasMany(OrderReturn::class);
     }
 
-    /** cart line index => units already returned. */
     public function getReturnedMapAttribute(): array
     {
         $map = [];

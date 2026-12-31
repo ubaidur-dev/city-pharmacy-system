@@ -48,7 +48,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Companies already on your medicines become suppliers, so nothing has to be re-typed.
         DB::table('medicines')->distinct()->pluck('company')->filter()->each(fn ($c) =>
             DB::table('suppliers')->insertOrIgnore(['name' => $c, 'created_at' => now(), 'updated_at' => now()])
         );

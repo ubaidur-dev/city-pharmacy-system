@@ -20,7 +20,6 @@ return new class extends Migration
             $table->index(['medicine_id', 'expiry_date']);
         });
 
-        // Every existing medicine becomes one opening batch so no stock is lost.
         DB::table('medicines')->orderBy('id')->each(function ($m) {
             DB::table('medicine_batches')->insert([
                 'medicine_id' => $m->id,

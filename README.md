@@ -1,58 +1,94 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# City Pharmacy
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A pharmacy management system built with Laravel for day-to-day retail pharmacy operations: inventory with expiry tracking, point-of-sale billing, purchasing, customer records, and compliance reporting for controlled drugs.
 
-## About Laravel
+It's built for a single-store setup with an owner and cashier role, not a multi-tenant SaaS — the kind of system a small to mid-sized pharmacy would actually run on.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## What it does
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Inventory**
+Medicines are tracked in batches, each with its own batch number, expiry date, cost price and quantity. Stock sold at the counter is deducted first-expiry-first-out (FEFO), so older stock clears before newer stock, and the system always knows which batch a sale came from — which matters when that stock is later returned.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Point of sale**
+A single-screen billing flow: scan or search a medicine, add it to the cart, and check out. Before a sale is completed, the system cross-checks the cart against the customer's known allergies and a built-in list of drug interactions (duplicate therapy, NSAID + anticoagulant, SSRI + tramadol, and similar well-documented pairs), and flags out-of-stock substitutes with the same active ingredient. Bills can be held and resumed later, and a completed sale can be partially or fully returned, with stock restored to the batches it was taken from.
 
-## Learning Laravel
+**Customers**
+Walk-in and registered customers are tracked by phone number. Each customer has an allergy list used in the POS safety check, a purchase history, and a loyalty points balance that is earned and redeemed automatically during billing. The system also flags customers who are likely due for a refill based on how often they've bought a recurring medicine.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**Purchasing**
+Suppliers, purchase orders and payments, with a running balance per supplier (what's owed minus what's been paid). Receiving a purchase order creates new batches in inventory automatically.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Controlled drugs**
+Medicines flagged as controlled require a prescriber name and prescription number at the point of sale, and every sale of one is recorded in a dedicated register for regulatory reporting.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+**Reports**
+Sales, margin (based on recorded batch cost), and stock reports, each exportable to CSV.
 
-## Agentic Development
+**Multi-language**
+The interface is available in English, Urdu, Arabic, Spanish and French, with right-to-left layout for Urdu and Arabic. Each user can set their own language, which is remembered on their account.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+**Audit log**
+Price changes, manual stock adjustments, sales, returns and deletions are recorded with who did them, for accountability.
+
+## Roles
+
+- **Owner** — full access: purchasing, reports, controlled-drug register, audit log, store settings, user security.
+- **Cashier** — point of sale, inventory lookup, customer lookup. No access to purchasing, reports or settings.
+
+## Tech Stack
+
+**Backend**
+- PHP 8.3
+- Laravel 13
+- Laravel Sanctum (installed for future API token support; the app itself uses session-based auth)
+- Eloquent ORM, database-backed sessions, cache and queue
+
+**Frontend**
+- Blade templates
+- Tailwind CSS 4
+- Alpine.js for interactive components (POS cart, command palette, modals)
+- Vite for asset bundling
+
+**Database**
+- SQLite by default; MySQL/PostgreSQL also work since the app only uses standard Eloquent migrations
+
+**Tooling**
+- Laravel Pint for code style
+- PHPUnit for the test runner
+- Laravel Pail for real-time log viewing during development
+
+## Running it locally
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+npm install
+npm run build
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+For local development with hot reload:
 
-## Contributing
+```bash
+composer run dev
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+This starts the PHP server, the queue listener, log tailing and the Vite dev server together.
 
-## Code of Conduct
+To load sample medicines and a couple of test logins (owner and cashier), run:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan db:seed
+```
 
-## Security Vulnerabilities
+`TestUsersSeeder` only runs in a local environment — it refuses to run anywhere else.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Project structure
 
-## License
+Nothing unusual for a Laravel app: controllers in `app/Http/Controllers`, models in `app/Models`, views in `resources/views`. The one addition worth knowing about is `app/Support/DrugKnowledge.php`, which holds the ingredient classes, interaction pairs and allergy classes used by the POS safety check — it's a plain PHP class, not a database table, so updating the interaction list is a code change, not a settings screen.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Status
+
+Actively used as a working system, not a demo. Automated test coverage is minimal at this point — most of this has been validated by hand against real billing and inventory scenarios rather than a PHPUnit suite.

@@ -48,10 +48,8 @@ class ReturnController extends Controller
                     }
                 }
 
-                // Never refund more than the customer paid, even after rounding.
                 $refund = min(round($refund, 2), round($order->total_amount - $refundedSoFar, 2));
 
-                // Points earned on goods that came back are taken back too.
                 if ($order->customer_id && $order->points_earned > 0 && $order->total_amount > 0) {
                     $clawback = (int) floor($order->points_earned * min(1, $refund / $order->total_amount));
                     $customer = \App\Models\Customer::lockForUpdate()->find($order->customer_id);
@@ -75,10 +73,6 @@ class ReturnController extends Controller
         return response()->json(['success' => true, 'refund' => $return->refund_amount, 'message' => 'Return recorded and stock restored.']);
     }
 
-    /**
-     * Give units back to the batches they were sold from (in the order they were taken),
-     * skipping the units already returned earlier.
-     */
     private function restock(Medicine $medicine, array $line, int $alreadyReturned, int $qty): void
     {
         $skip = $alreadyReturned;
@@ -102,7 +96,6 @@ class ReturnController extends Controller
             $left -= $give;
         }
 
-        // Older invoices carry no batch info: return into a dedicated batch.
         if ($left > 0) {
             $expiry = $medicine->batches()->max('expiry_date') ?? $medicine->expiry_date;
             $batch = $medicine->batches()->where('batch_no', 'RETURNED')->whereDate('expiry_date', $expiry)->first();

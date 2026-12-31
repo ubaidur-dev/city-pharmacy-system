@@ -53,7 +53,6 @@ class CustomerController extends Controller
         return back()->with('success', 'Customer saved.');
     }
 
-    /** medicine name => collection of purchase dates (Y-m-d) */
     private function purchaseHistory($orders)
     {
         $history = [];
@@ -66,7 +65,6 @@ class CustomerController extends Controller
         return collect($history)->map(fn ($d) => collect($d)->unique()->sort()->values());
     }
 
-    /** Repeat purchases: when a customer's usual interval says they are about to run out. */
     private function refillsDue()
     {
         $due = collect();

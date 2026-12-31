@@ -18,7 +18,6 @@ class Supplier extends Model
         return $this->hasMany(SupplierPayment::class);
     }
 
-    /** What we still owe: received goods minus payments made. */
     public function balance(): float
     {
         return round((float) $this->purchaseOrders()->where('status', 'received')->sum('total_cost')

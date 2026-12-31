@@ -20,7 +20,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Store-wide settings (currency, tax) are available to every view as $store and $cur.
         View::composer('*', function ($view) {
             static $store = null;
             $store ??= \App\Models\StoreSetting::current();

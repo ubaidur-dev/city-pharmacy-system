@@ -218,7 +218,6 @@
             </div>
         </div>
 
-        {{-- RIGHT COLUMN: SUMMARY & PAYMENT --}}
         <div class="lg:col-span-5 space-y-6">
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-6">
                 

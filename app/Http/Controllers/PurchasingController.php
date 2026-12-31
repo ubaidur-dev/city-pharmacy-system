@@ -103,7 +103,6 @@ class PurchasingController extends Controller
         return view('purchase-show', ['po' => $order->load(['supplier', 'items.medicine'])]);
     }
 
-    /** Goods arrive: each line becomes a batch, and the supplier balance grows by what was received. */
     public function receive(Request $request, PurchaseOrder $order)
     {
         abort_unless($order->status === 'ordered', 422, 'This order is already closed.');

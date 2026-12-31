@@ -1,4 +1,3 @@
-{{-- Global quick search: Ctrl/Cmd+K or "/" anywhere. --}}
 <div x-data="palette()" x-cloak
      @keydown.window.prevent.ctrl.k="toggle()" @keydown.window.prevent.meta.k="toggle()"
      @keydown.window="if ($event.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes($event.target.tagName)) { $event.preventDefault(); toggle(true) }"

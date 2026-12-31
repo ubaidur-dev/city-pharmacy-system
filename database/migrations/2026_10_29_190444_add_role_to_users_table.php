@@ -13,7 +13,6 @@ return new class extends Migration
             $table->string('role')->default('cashier')->after('email');
         });
 
-        // Carry the existing single admin login over as the owner account.
         $admin = DB::table('security_settings')->first();
         if ($admin) {
             DB::table('users')->where('email', 'test@example.com')->delete();
