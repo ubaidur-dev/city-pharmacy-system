@@ -262,8 +262,6 @@
                     </div>
                 </div>
 
-                <!-- Card details are collected externally via the POS terminal; no manual card inputs here -->
-
                 <div id="insurance-payment-fields" class="hidden bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3">
                     <div class="grid grid-cols-1 gap-3">
                         <div>
@@ -281,7 +279,6 @@
                     </div>
                 </div>
 
-                <!-- Online wallet details handled outside the cashier flow; no manual wallet inputs here -->
                 <div class="space-y-3 text-base bg-slate-50 p-5 rounded-xl border border-slate-200 font-semibold text-slate-700">
                     <div class="flex justify-between">
                         <span>Subtotal:</span>

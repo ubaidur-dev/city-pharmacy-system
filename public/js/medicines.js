@@ -1,4 +1,3 @@
-// Helper to get CSRF token safely from meta tag in external JS files
 function getCsrfToken() {
     const meta = document.querySelector('meta[name="csrf-token"]');
     return meta ? meta.getAttribute('content') : '';

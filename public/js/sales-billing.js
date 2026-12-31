@@ -53,7 +53,6 @@ function getSelectedPaymentInfo() {
     }
 
     if (selectedPaymentMethod === 'card') {
-        // Card payments are processed externally (POS terminal). Cashier only selects method.
         return { ok: true, paid_amount: 0, cash_received: 0, reference: '', details: [] };
     }
 
@@ -76,7 +75,6 @@ function getSelectedPaymentInfo() {
         };
     }
 
-    // Digital wallet payments are processed externally; cashier selects the method only.
     if (selectedPaymentMethod === 'digital') {
         return { ok: true, paid_amount: 0, cash_received: 0, reference: '', details: [] };
     }
@@ -364,10 +362,9 @@ function reprintOrderInvoice(orderId) {
     document.getElementById('invoice-modal')?.classList.remove('hidden');
 }
 
-// 3. Export Payment History as CSV (Dynamic Function)
 function downloadPaymentHistoryCSV() {
     let csv = [];
-    let rows = document.querySelectorAll("#paymentHistorySection tr, table tr"); 
+    let rows = document.querySelectorAll("#paymentHistorySection tr, table tr");
     if (!rows || rows.length === 0) {
         alert("No records found to export.");
         return;
@@ -390,14 +387,11 @@ function downloadPaymentHistoryCSV() {
     document.body.removeChild(downloadLink);
 }
 
-
-// 4. Professional Custom-Ordered Print Payment History Ledger
 function printPaymentHistory() {
     let rows = document.querySelectorAll('#payment-history-table tbody tr, table tbody tr');
-    
-    // Filter valid rows using dataset attributes from Blade
+
     let validRows = Array.from(rows).filter(row => row.dataset && row.dataset.invoice);
-    
+
     if (validRows.length === 0) {
         alert("No payment history found to print.");
         return;

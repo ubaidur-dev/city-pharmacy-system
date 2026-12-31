@@ -9,7 +9,6 @@
         <p class="text-base text-slate-500 mt-2">Manage, monitor, and search pharmacy stock efficiently with global real-time filtering.</p>
     </div>
 
-    <!-- Add New Medicine Section (Moved to Top) -->
     <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-8 mb-8">
         <div class="flex items-center space-x-3 mb-6">
             <svg class="w-6 h-6 text-navy-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -64,7 +63,6 @@
         </form>
     </div>
 
-    <!-- Admin Search Bar (Large & Professional) -->
     <div class="mb-6 flex items-center justify-between">
         <div class="relative w-full max-w-[600px]">
             <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
@@ -74,7 +72,6 @@
         </div>
     </div>
 
-    <!-- Available Medicines Table -->
     <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
         <div class="px-8 py-6 border-b border-slate-100 flex items-center justify-between">
             <div class="flex items-center space-x-3">

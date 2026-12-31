@@ -1,12 +1,9 @@
 <header x-data="{ menu: false }" class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
     <div class="max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-        
-        <!-- Left: Logo -->
         <a href="/dashboard" class="flex items-center">
             <img src="{{ asset('images/cityy_logo.png') }}" alt="City Pharmacy Logo" class="h-12 sm:h-14 w-auto object-contain mix-blend-multiply">
         </a>
 
-        <!-- Center: Navigation Links -->
         <nav class="hidden lg:flex items-center space-x-7 text-[15px] font-semibold text-slate-600">
             <a href="/dashboard" class="{{ request()->is('dashboard*') ? 'text-navy-600 font-bold' : 'hover:text-navy-600' }} transition ">{{ __("Dashboard") }}</a>
             <a href="/medicines" class="{{ request()->is('medicines*') ? 'text-navy-600 font-bold' : 'hover:text-navy-600' }} transition ">{{ __("Inventory") }}</a>
@@ -17,7 +14,6 @@
             @if(auth()->user()->role === 'owner')<a href="/reports" class="{{ request()->is('reports*') ? 'text-navy-600 font-bold' : 'hover:text-navy-600' }} transition ">{{ __("Reports") }}</a>@endif
         </nav>
 
-        <!-- Right: Dynamic Profile Dropdown -->
         <div class="flex items-center space-x-4 relative">
             <button type="button" @click="menu = !menu" class="dropdown-btn lg:hidden p-2.5 rounded-xl border border-slate-200 bg-white text-slate-600" aria-label="Menu">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -34,14 +30,11 @@
             </button>
             <div class="relative" x-data="{ open: false }">
                 <button @click="open = !open" type="button" class="flex items-center space-x-3 focus:outline-none hover:bg-slate-50 p-2 rounded-2xl transition">
-                    
-                    <!-- Text on the left side of the icon -->
                     <div class="hidden sm:block text-right">
                         <span class="block text-base font-semibold text-slate-700 leading-tight">{{ auth()->user()->name }}</span>
                         <span class="block text-xs font-medium text-navy-600">{{ auth()->user()->role === 'owner' ? __('Owner') : __('Cashier') }}</span>
                     </div>
 
-                    <!-- Profile Image/Icon with Dynamic First Letter -->
                     <div class="w-11 h-11 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-lg border border-slate-300 shadow-sm overflow-hidden">
                         @php($avatar = \App\Models\AdminSetting::value('profile_image'))
                         @if(!empty($avatar))
@@ -50,13 +43,10 @@
                             {{ strtoupper(substr(trim(auth()->user()->name), 0, 1)) }}
                         @endif
                     </div>
-                    
-                    <!-- Small Arrow Icon with smooth rotation -->
                     <svg class="w-4 h-4 text-slate-400 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                 </button>
 
-                <!-- Dropdown Box -->
-                <div x-show="open" 
+                <div x-show="open"
                      @click.away="open = false" 
                      x-cloak
                      style="display: none;"

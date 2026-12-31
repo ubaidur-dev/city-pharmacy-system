@@ -1,6 +1,3 @@
-/* Counter speed-ups: barcode scan, held bills, returns, keyboard shortcuts.
-   Relies on globals from sales-billing.js (cart, renderCart, setBillingType, csrfToken, ...). */
-
 const $id = (x) => document.getElementById(x);
 const jsonHeaders = { 'X-CSRF-TOKEN': csrfToken, 'Content-Type': 'application/json', 'Accept': 'application/json' };
 const money = (n) => CUR + ' ' + Number(n).toFixed(2);
@@ -13,7 +10,6 @@ function toast(msg, ok = true) {
     setTimeout(() => t.remove(), 2600);
 }
 
-/* ---------- Barcode / exact-name scan ---------- */
 async function scanSubmit(code) {
     code = code.trim();
     if (!code) return;
@@ -37,7 +33,6 @@ $id('scan_input')?.addEventListener('keydown', (e) => {
     e.target.value = '';
 });
 
-/* ---------- Held bills ---------- */
 function currentBillPayload() {
     const v = (x) => $id(x)?.value || '';
     return {
@@ -113,7 +108,6 @@ async function resumeHeld(id) {
     toast('Held bill recalled.');
 }
 
-/* ---------- Returns ---------- */
 let returnOrder = null;
 
 function openReturnModal(orderId) {
@@ -176,7 +170,6 @@ async function submitReturn() {
     location.reload();
 }
 
-/* ---------- Keyboard shortcuts ---------- */
 document.addEventListener('keydown', (e) => {
     if (e.key === 'F2') { e.preventDefault(); $id('scan_input')?.focus(); }
     else if (e.key === 'F4') { e.preventDefault(); if (cart.length) openInvoiceModal(); }
@@ -188,8 +181,6 @@ document.addEventListener('keydown', (e) => {
 refreshHeldCount();
 $id('scan_input')?.focus();
 
-
-/* ---------- Safety checks: interactions, allergies, controlled drugs, alternatives ---------- */
 let safetyState = { warnings: [], alternatives: {} };
 let safetyTimer = null;
 window.rxInfo = null;
@@ -259,12 +250,10 @@ function swapToAlternative(oldId, alt) {
     toast(`Swapped to ${alt.name}`);
 }
 
-// Re-check whenever the cart is redrawn or the phone changes.
 const _renderCart = renderCart;
 renderCart = function () { _renderCart.apply(this, arguments); scheduleSafetyCheck(); };
 $id('customer_phone')?.addEventListener('input', scheduleSafetyCheck);
 
-// Block-and-confirm before the invoice opens: serious warnings, and controlled-drug paperwork.
 const _openInvoiceModal = openInvoiceModal;
 openInvoiceModal = function () {
     const majors = safetyState.warnings.filter(w => w.level === 'major');

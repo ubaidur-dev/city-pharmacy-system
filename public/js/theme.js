@@ -5,7 +5,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (!modeSelect && colorRadios.length === 0) return;
 
-    // Primary Colors Config Map
     const themeColors = {
         'navy': { bg: '#1e3a8a', hover: '#172554', alertBg: '#eff6ff', alertBorder: '#bfdbfe', alertText: '#1e3a8a' },
         'indigo':  { bg: '#4f46e5', hover: '#4338ca', alertBg: '#eef2ff', alertBorder: '#c7d2fe', alertText: '#3730a3' },
@@ -15,7 +14,6 @@ document.addEventListener('DOMContentLoaded', function () {
         'rose':    { bg: '#e11d48', hover: '#be123c', alertBg: '#fff1f2', alertBorder: '#fecdd3', alertText: '#9f1239' }
     };
 
-    // 1. Live Dark / Light / System Mode Preview
     if (modeSelect) {
         modeSelect.addEventListener('change', function (e) {
             const mode = e.target.value;
@@ -29,7 +27,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 2. Live Primary Color Preview & Alert Box Color
     colorRadios.forEach(radio => {
         radio.addEventListener('change', function (e) {
             const selectedColor = e.target.value;
@@ -37,24 +34,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (!config) return;
 
-            // CSS Variables Update
             document.documentElement.style.setProperty('--primary-bg', config.bg);
             document.documentElement.style.setProperty('--primary-hover', config.hover);
             document.documentElement.style.setProperty('--alert-bg', config.alertBg);
             document.documentElement.style.setProperty('--alert-border', config.alertBorder);
             document.documentElement.style.setProperty('--alert-text', config.alertText);
 
-            // Live Change Buttons
             document.querySelectorAll('button[type="submit"], .bg-navy-600').forEach(btn => {
                 btn.style.backgroundColor = config.bg;
             });
 
-            // Live Change Icons & Accent Text
             document.querySelectorAll('svg.text-navy-600, .text-navy-600').forEach(icon => {
                 icon.style.color = config.bg;
             });
 
-            // Live Change Success Message Box
             document.querySelectorAll('.theme-success-msg').forEach(msg => {
                 msg.style.backgroundColor = config.alertBg;
                 msg.style.borderColor = config.alertBorder;
