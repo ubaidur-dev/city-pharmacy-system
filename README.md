@@ -2,7 +2,7 @@
 
 A pharmacy management system built with Laravel for day-to-day retail pharmacy operations: inventory with expiry tracking, point-of-sale billing, purchasing, customer records, and compliance reporting for controlled drugs.
 
-It's built for a single-store setup with an owner and cashier role, not a multi-tenant SaaS — the kind of system a small to mid-sized pharmacy would actually run on.
+It's built for a single-store setup with an owner and cashier role, not a multi-tenant SaaS, the kind of system a small to mid-sized pharmacy would actually run on.
 
 ## What it does
 
@@ -91,4 +91,4 @@ Nothing unusual for a Laravel app: controllers in `app/Http/Controllers`, models
 
 ## Status
 
-Actively used as a working system, not a demo. Automated test coverage is minimal at this point — most of this has been validated by hand against real billing and inventory scenarios rather than a PHPUnit suite.
+Actively used as a working system, not a demo. Automated test coverage is minimal at this point, most of this has been validated by hand against real billing and inventory scenarios rather than a PHPUnit suite.
