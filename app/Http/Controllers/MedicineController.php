@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Medicine;
+use App\Support\SmartSearch;
 use App\Models\AuditLog;
 use App\Models\Customer;
 use App\Models\Order;
@@ -53,22 +54,44 @@ class MedicineController
     {
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
             'phone' => 'nullable|string|max:30',
             'designation' => 'nullable|string|max:255',
             'address' => 'nullable|string|max:500',
             'bio' => 'nullable|string|max:1000',
-            'profile_image' => 'nullable|image|max:2048',
         ]);
 
         $admin = AdminSetting::first() ?? new AdminSetting();
-        if ($request->hasFile('profile_image')) {
-            $data['profile_image'] = $request->file('profile_image')->store('profiles', 'public');
-        }
-        $admin->fill($data)->save();
+        $admin->fill($data + ['email' => $request->user()->email])->save();
         $request->user()->update(['name' => $data['name']]);
 
-        return redirect()->back()->with('success', 'Profile updated successfully!');
+        return redirect()->back()->with('success', 'Profile updated successfully');
+    }
+
+    public function updatePhoto(Request $request)
+    {
+        $request->validate(['profile_image' => 'required|image|max:2048']);
+
+        $admin = AdminSetting::first()
+            ?? new AdminSetting(['name' => $request->user()->name, 'email' => $request->user()->email]);
+        $old = $admin->profile_image;
+        $admin->profile_image = $request->file('profile_image')->store('profiles', 'public');
+        $admin->save();
+        if ($old) {
+            Storage::disk('public')->delete($old);
+        }
+
+        return redirect()->back()->with('success', 'Profile photo updated successfully');
+    }
+
+    public function deletePhoto()
+    {
+        $admin = AdminSetting::first();
+        if ($admin?->profile_image) {
+            Storage::disk('public')->delete($admin->profile_image);
+            $admin->update(['profile_image' => null]);
+        }
+
+        return redirect()->back()->with('success', 'Profile photo removed successfully');
     }
 
     public function updatePassword(Request $request)
@@ -78,28 +101,19 @@ class MedicineController
 
     public function securityView()
     {
-        $admin = AdminSecurity::first();
-        return view('security', compact('admin'));
+        return view('security');
     }
 
     public function updateEmail(Request $request)
     {
         $request->validate([
-            'email' => 'required|email|max:255'
+            'email' => 'required|email|max:255|unique:users,email,' . $request->user()->id,
         ]);
 
-        $admin = AdminSecurity::first();
+        $request->user()->update(['email' => $request->email]);
+        AuditLog::record('user.email', "{$request->user()->name} changed their sign-in email");
 
-        if (!$admin) {
-            $admin = new AdminSecurity();
-        }
-
-        $admin->email = $request->email;
-        $admin->save();
-
-        $request->user()?->update(['email' => $request->email]);
-
-        return redirect()->back()->with('success', 'Email address updated successfully in database!');
+        return redirect()->back()->with('success', 'Email address updated successfully');
     }
 
     public function updateSecurityPassword(Request $request)
@@ -115,7 +129,7 @@ class MedicineController
 
         $request->user()->update(['password' => $request->new_password]);
 
-        return redirect()->back()->with('success', 'Password successfully changed and secured in database!');
+        return redirect()->back()->with('success', 'Password changed successfully');
     }
 
     public function themeView()
@@ -141,25 +155,32 @@ class MedicineController
         $theme->interface_mode = $request->interface_mode;
         $theme->save();
 
-        return redirect()->back()->with('success', 'Theme & appearance preferences updated successfully in database!');
+        return redirect()->back()->with('success', 'Appearance settings saved successfully');
     }
 
     public function indexView(Request $request)
     {
-        $query = Medicine::query();
-
         if ($request->filled('search')) {
-            $searchTerm = $request->search;
-            $query->where(function ($q) use ($searchTerm) {
-                $q->where('name', 'like', '%' . $searchTerm . '%')
-                  ->orWhere('category', 'like', '%' . $searchTerm . '%')
-                  ->orWhere('company', 'like', '%' . $searchTerm . '%');
-            });
+            $matches = SmartSearch::rank(Medicine::all(), (string) $request->search, fn ($m) => [
+                $m->name, $m->generic_name, $m->category, $m->company, $m->barcode, $m->price, $m->stock, $m->expiry_date,
+            ]);
+            $medicines = SmartSearch::paginate($matches, 15);
+        } else {
+            $medicines = Medicine::query()->paginate(15)->appends($request->all());
         }
 
-        $medicines = $query->paginate(15)->appends($request->all());
+        $distinct = fn (string $column) => Medicine::whereNotNull($column)->where($column, '!=', '')
+            ->distinct()->orderBy($column)->pluck($column);
 
-        return view('medicines', compact('medicines'));
+        $suggestions = [
+            'name' => Medicine::orderBy('name')->get(['id', 'name', 'category', 'company', 'stock'])
+                ->map(fn ($m) => ['id' => $m->id, 'label' => $m->name, 'category' => $m->category, 'company' => $m->company, 'stock' => $m->stock]),
+            'category' => $distinct('category'),
+            'company' => $distinct('company'),
+            'generic_name' => $distinct('generic_name'),
+        ];
+
+        return view('medicines', compact('medicines', 'suggestions'));
     }
 
     public function storeView(Request $request)
@@ -187,7 +208,7 @@ class MedicineController
             ]);
         });
 
-        return redirect('/medicines')->with('success', 'Medicine added successfully!');
+        return redirect('/medicines')->with('success', 'Medicine added successfully');
     }
 
     public function updateView(Request $request, $id)
@@ -229,7 +250,7 @@ class MedicineController
             }
         });
 
-        return redirect('/medicines')->with('success', 'Medicine updated successfully!');
+        return redirect('/medicines')->with('success', 'Medicine updated successfully');
     }
 
     public function destroyView($id)
@@ -238,7 +259,7 @@ class MedicineController
         AuditLog::record('medicine.deleted', "Deleted {$medicine->name} (stock {$medicine->stock})", ['id' => $medicine->id]);
         $medicine->delete();
 
-        return redirect('/medicines')->with('success', 'Medicine deleted successfully!');
+        return redirect('/medicines')->with('success', 'Medicine deleted successfully');
     }
 
     public function suppliersView()
@@ -262,7 +283,8 @@ class MedicineController
     public function salesBillingView()
     {
         $medicines = Medicine::all();
-        $orders = Order::with('returns')->orderBy('created_at', 'desc')->get();
+        $orders = Order::with(['returns', 'user:id,name'])->orderBy('created_at', 'desc')->get()
+            ->each(fn ($o) => $o->setAttribute('cashier_name', $o->user?->name)->makeHidden('user'));
 
         return view('sales-billing', compact('medicines', 'orders'));
     }
@@ -341,6 +363,7 @@ class MedicineController
                 }
 
                 return Order::create([
+                    'user_id'        => $request->user()->id,
                     'customer_id'    => $customer?->id,
                     'rx_prescriber'  => $validated['rx_prescriber'] ?? null,
                     'rx_number'      => $validated['rx_number'] ?? null,
@@ -370,12 +393,12 @@ class MedicineController
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Invoice generated, stock updated and saved to history successfully!',
+                'message' => 'Sale completed successfully',
                 'order'   => $order
             ], 200);
         }
 
-        return back()->with('success', 'Invoice generated, stock updated and saved to history successfully!');
+        return back()->with('success', 'Sale completed successfully');
     }
 
     public function destroyOrder($id)

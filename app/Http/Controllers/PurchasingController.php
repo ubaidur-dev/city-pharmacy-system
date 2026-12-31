@@ -35,7 +35,7 @@ class PurchasingController extends Controller
         ]);
         Supplier::create($data);
 
-        return back()->with('success', 'Supplier added.');
+        return back()->with('success', 'Supplier added successfully');
     }
 
     public function showSupplier(Supplier $supplier)
@@ -58,7 +58,7 @@ class PurchasingController extends Controller
         $supplier->payments()->create($data);
         AuditLog::record('supplier.payment', "Paid {$data['amount']} to {$supplier->name}");
 
-        return back()->with('success', 'Payment recorded.');
+        return back()->with('success', 'Payment recorded successfully');
     }
 
     public function createOrder(Request $request)
@@ -95,7 +95,7 @@ class PurchasingController extends Controller
             return $po;
         });
 
-        return redirect("/purchasing/orders/{$po->id}")->with('success', "{$po->po_number} created.");
+        return redirect("/purchasing/orders/{$po->id}")->with('success', "{$po->po_number} created successfully");
     }
 
     public function showOrder(PurchaseOrder $order)
@@ -134,7 +134,7 @@ class PurchasingController extends Controller
 
         AuditLog::record('po.received', "{$order->po_number} received, value {$total}");
 
-        return redirect("/purchasing/orders/{$order->id}")->with('success', 'Stock received into batches.');
+        return redirect("/purchasing/orders/{$order->id}")->with('success', 'Stock received successfully');
     }
 
     public function cancel(PurchaseOrder $order)
@@ -142,6 +142,6 @@ class PurchasingController extends Controller
         abort_unless($order->status === 'ordered', 422, 'Only open orders can be cancelled.');
         $order->update(['status' => 'cancelled']);
 
-        return back()->with('success', 'Order cancelled.');
+        return back()->with('success', 'Order cancelled successfully');
     }
 }

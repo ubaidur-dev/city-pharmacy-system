@@ -14,4 +14,22 @@ class OrderReturn extends Model
     {
         return $this->belongsTo(Order::class);
     }
+
+    public function taxPart(): float
+    {
+        if (! $this->order || $this->order->total_amount <= 0) {
+            return 0;
+        }
+
+        return round($this->order->tax * ($this->refund_amount / $this->order->total_amount), 2);
+    }
+
+    public function discountPart(): float
+    {
+        if (! $this->order || $this->order->total_amount <= 0) {
+            return 0;
+        }
+
+        return round($this->order->discount * ($this->refund_amount / $this->order->total_amount), 2);
+    }
 }
